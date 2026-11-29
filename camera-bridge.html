@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="arena-avatar-studio" content="producer" />
+    <title>Live Webcam &amp; Gesture Relay — 3D Character Studio</title>
+    <style>:root{--bg:#0f1219;--card:#181c27;--border:#ffffff1c;--teal:#17b897;--accent:#f2640c;--gold:#f5bc24;--text:#f3f4f7;--muted:#989eae}*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);flex-direction:column;gap:10px;min-height:100vh;padding:12px;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;display:flex}.header{justify-content:space-between;align-items:center;gap:8px;display:flex}.title-wrap{align-items:center;gap:8px;display:flex}.dot{background:var(--muted);border-radius:50%;width:10px;height:10px}.dot.live{background:var(--teal);box-shadow:0 0 10px var(--teal)}h1{letter-spacing:.04em;font-size:13px;font-weight:800}.link-badge{color:#8fffeb;background:#17b89729;border:1px solid #17b89773;border-radius:99px;padding:3px 8px;font-size:10.5px;font-weight:700}.stage{aspect-ratio:4/3;border:1px solid var(--border);background:#080a0f;border-radius:12px;width:100%;position:relative;overflow:hidden}.stage.mirrored video,.stage.mirrored canvas{transform:scaleX(-1)}video,canvas{object-fit:cover;width:100%;height:100%;position:absolute;inset:0}.start-overlay{text-align:center;z-index:5;background:#0c0f16d6;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:18px;display:flex;position:absolute;inset:0}.start-overlay.hidden{display:none}.big-btn{cursor:pointer;color:#fff;background:linear-gradient(135deg, var(--teal), #0d8a72);border:none;border-radius:10px;padding:11px 20px;font-family:inherit;font-size:13px;font-weight:800;box-shadow:0 6px 18px #17b89761}.big-btn:hover{filter:brightness(1.08)}.sub-note{color:var(--muted);max-width:320px;font-size:11.5px;line-height:1.4}.gesture-pill{border:1px solid var(--accent);z-index:4;background:#0e1018e0;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:700;position:absolute;bottom:10px;left:10px}.gesture-pill.hidden{display:none}.controls{background:var(--card);border:1px solid var(--border);border-radius:10px;flex-direction:column;gap:8px;padding:10px;display:flex}.row{align-items:center;gap:7px;display:flex}select,.btn{color:var(--text);border:1px solid var(--border);cursor:pointer;background:#ffffff12;border-radius:7px;padding:6px 10px;font-size:11.5px;font-weight:600}select{background:#141822;flex:1}.btn:hover{background:#ffffff21}.btn.active{border-color:var(--teal);color:#9effec;background:#17b8973d}.btn.stop{background:#e0464633;border-color:#e046468c}.status-bar{color:var(--muted);justify-content:space-between;font-size:11px;display:flex}</style>
+    <script type="module" crossorigin src="/assets/bridge-S3MMTSLX.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="modulepreload" crossorigin href="/assets/webcam_mocap-3FWF_VtF.js">
+  </head>
+  <body>
+    <div class="header">
+      <div class="title-wrap">
+        <span class="dot" id="live-dot"></span>
+        <h1>WEBCAM RIG &amp; GESTURE RELAY</h1>
+      </div>
+      <span class="link-badge" id="relay-badge">Connecting…</span>
+    </div>
+
+    <div class="stage mirrored" id="stage">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="overlay" width="640" height="480"></canvas>
+      <div class="gesture-pill hidden" id="gesture-pill">✌️ Peace · 97%</div>
+
+      <div class="start-overlay" id="start-overlay">
+        <button class="big-btn" id="btn-allow">🎥 Allow Camera &amp; Stream to 3D Rig</button>
+        <div class="sub-note" id="overlay-msg">
+          Running in a top-level window bypasses the preview iframe camera lock and streams live Face, Body &amp; 5-Finger Hand tracking straight into your 3D Studio!
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="row">
+        <select id="cam-select"><option value="">Default Webcam</option></select>
+        <button class="btn" id="btn-calib">🎯 Calibrate</button>
+        <button class="btn" id="btn-mic">🎤 Mic: OFF</button>
+      </div>
+      <div class="row" style="justify-content: space-between;">
+        <label style="font-size: 11.5px; display: flex; align-items: center; gap: 5px; cursor: pointer;">
+          <input type="checkbox" id="chk-mirror" checked /> Mirror Mode
+        </label>
+        <button class="btn stop" id="btn-toggle-cam">⏹ Stop</button>
+      </div>
+      <div class="row" style="flex-wrap: wrap; gap: 5px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.08);">
+        <span style="font-size: 10px; font-weight: 700; color: #f5bc24; width: 100%;">⚡ QUICK ACTIONS (OVERRIDE WEBCAM):</span>
+        <button class="btn qa-relay-btn" data-qclip="26_Low_Kick">🦵 Low Kick</button>
+        <button class="btn qa-relay-btn" data-qclip="27_Front_Kick">🦶 Front Kick</button>
+        <button class="btn qa-relay-btn" data-qclip="28_Calf_Kick">🦵⚡ Calf Kick</button>
+        <button class="btn qa-relay-btn" data-qclip="29_Roundhouse_Kick">🥋 Roundhouse</button>
+        <button class="btn qa-relay-btn" data-qclip="30_Tornado_Kick">🌪️ Tornado</button>
+        <button class="btn qa-relay-btn" data-qclip="20_Trump_Dance">🕺 Trump</button>
+        <button class="btn qa-relay-btn" data-qclip="21_Countdown_321">3️⃣2️⃣1️⃣ Count</button>
+        <button class="btn qa-relay-btn" data-qclip="22_Rub_Nose">😤 Nose</button>
+        <button class="btn qa-relay-btn" data-qclip="23_Finger_Throat">🔪 Throat</button>
+        <button class="btn qa-relay-btn" data-qclip="24_Jab_Jab">🥊⚡ Jab-Jab</button>
+        <button class="btn qa-relay-btn" data-qclip="25_Turn_Around">🔄 Turn 360°</button>
+        <button class="btn qa-relay-btn" data-qclip="15_Middle_Finger">🖕 Middle</button>
+        <button class="btn qa-relay-btn" data-qclip="16_Clapping">👏 Clap</button>
+        <button class="btn qa-relay-btn" data-qclip="18_Slap_At_Cam">🖐️💥 Slap</button>
+        <button class="btn qa-relay-btn" data-qclip="19_Punch_Combo">🥊💥 Punch</button>
+        <button class="btn qa-relay-btn" data-qclip="05_Thumbs_Up">👍 Thumbs</button>
+        <button class="btn qa-relay-btn" data-qclip="__RESUME__">🎥 Resume</button>
+      </div>
+      <div class="status-bar">
+        <span id="status-msg">Ready to start camera</span>
+        <span id="fps-msg">0 fps</span>
+      </div>
+    </div>
+
+  </body>
+</html>

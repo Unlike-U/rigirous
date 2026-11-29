@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="arena-avatar-studio" content="producer" />
+    <title>3D Character Rig Studio — T-Pose, VRM, Live Webcam &amp; Chromebook Virtual Cam</title>
+    <script type="module" crossorigin src="/assets/main-qjqvIJYI.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="modulepreload" crossorigin href="/assets/webcam_mocap-3FWF_VtF.js">
+    <link rel="stylesheet" crossorigin href="/assets/main-D47ONidC.css">
+  </head>
+  <body>
+    <div id="app">
+      <!-- 3D WebGL Viewport -->
+      <div id="viewport"></div>
+
+      <!-- 9:16 Vertical Framing Guide (for TikTok / Instagram Live / Shorts) -->
+      <div id="vertical-guide" class="vertical-guide hidden">
+        <span>📱 9:16 VERTICAL STREAM SAFE ZONE</span>
+      </div>
+
+      <!-- Clean Feed Floating Exit Pill (only shown when UI is hidden in Clean Broadcast Mode) -->
+      <button id="btn-exit-clean" class="exit-clean-pill hidden" title="Show Studio Controls (or press H)">
+        🎛️ Show Studio UI (H)
+      </button>
+
+      <!-- Floating Quick-Action Webcam Override Indicator -->
+      <div id="quick-override-banner" class="quick-override-banner hidden studio-ui">
+        <span class="qo-dot"></span>
+        <span id="quick-override-text">⚡ OVERRIDING WEBCAM: Wave Hello</span>
+        <button id="btn-resume-webcam" class="qo-resume-btn" title="Return immediately to live webcam movement">
+          🎥 Resume Webcam
+        </button>
+      </div>
+
+      <!-- Loading Overlay -->
+      <div id="loading-overlay">
+        <div class="loader-spinner"></div>
+        <div class="loader-title">Loading Rigged 3D Character (.GLB / .VRM)…</div>
+        <div class="loader-sub">66 Bones · 55 VRM HumanBones · Live Webcam &amp; Multi-Stream</div>
+      </div>
+
+      <!-- Top Studio Header Bar -->
+      <header class="topbar studio-ui">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <div>
+            <div class="brand-title">3D CHARACTER RIG &amp; STREAM STUDIO</div>
+            <div class="brand-meta" id="mesh-stats">T-Pose Bind · 66 Bones · PRISM VRM Ready</div>
+          </div>
+        </div>
+
+        <div class="camera-pills" role="group" aria-label="Camera Presets">
+          <button class="pill active" data-cam="tpose">🧍 T-Pose</button>
+          <button class="pill" data-cam="portrait">🖼️ Portrait</button>
+          <button class="pill" data-cam="face">😀 Face</button>
+          <button class="pill webcam-jump-pill" id="btn-jump-webcam">🎥 Webcam</button>
+          <button class="pill vcam-jump-pill" id="btn-jump-vcam">📹 Virtual Cam</button>
+          <button class="pill golive-jump-pill" id="btn-jump-broadcast">📡 Go Live</button>
+        </div>
+
+        <div class="view-toggles">
+          <button class="toggle-btn active" id="btn-cel" title="Comic Cel-Shading &amp; Ink Outlines">✒️ Comic</button>
+          <button class="toggle-btn" id="btn-skeleton" title="Show 66-Bone Armature X-Ray">🦴 Bones</button>
+          <button class="toggle-btn active" id="btn-ref" title="Toggle Original Reference Image">🖼️ Ref</button>
+          <button class="toggle-btn" id="btn-clean-view" title="Clean Avatar Feed for Google Meet / OBS (Shortcut: H)">🧼 Clean</button>
+          <button class="record-top-btn" id="btn-record-avatar" title="Record 3D Avatar Session to Video (.mp4 / .webm)">
+            ⏺ Record Avatar
+          </button>
+          <a class="download-btn popout-top-btn hidden" id="btn-top-fulltab" href="./" target="_blank" rel="noopener" title="Open Full 3D Studio in a Top-Level Tab (Unlocks Native Camera &amp; Mic)">
+            ↗ Full Tab
+          </a>
+          <a class="download-btn ext-btn" id="dl-top-ext" href="./chromebook-avatar-vcam-extension.zip?v=v130" download="chromebook-avatar-vcam-extension.zip" title="Download Chrome / Chromebook Virtual Camera Extension (.zip v1.3.0 — stream your 3D Avatar into Google Meet, Zoom, Discord, Teams &amp; Telegram)">
+            🧩 Extension (.ZIP)
+          </a>
+          <a class="download-btn vrm-btn" id="dl-top-vrm" href="./character_rigged.vrm?v=prism1" download="character_rigged.vrm" title="Download PRISM Live Studio / VTuber 3D Avatar (.VRM 0.x · 55 HumanBones · 60 BlendShapes &amp; ARKit Face Capture)">
+            ⬇️ .VRM (PRISM)
+          </a>
+          <a class="download-btn" id="dl-top-glb" href="./character_rigged_tpose.glb?v=qa32" download="character_rigged_tpose.glb" title="Download Rigged glTF 2.0 (.GLB) in Exact T-Pose + 31 Gesture Clips">
+            ⬇️ .GLB
+          </a>
+        </div>
+      </header>
+
+      <!-- Left Panel: T-Pose & Gesture Library -->
+      <aside class="panel panel-left studio-ui">
+        <div class="panel-header">
+          <span>POSE &amp; GESTURE LIBRARY</span>
+          <span class="badge">31 CLIPS</span>
+        </div>
+
+        <div class="hero-pose-row">
+          <button class="pose-hero active" data-clip="00_TPose_Exact" id="btn-tpose-hero">
+            <span class="pose-icon">🧍</span>
+            <div>
+              <div class="pose-name">EXACT T-POSE</div>
+              <div class="pose-sub">Bind / Rest Pose</div>
+            </div>
+          </button>
+          <button class="pose-hero ref-accent" data-clip="01_RefPose_Signature">
+            <span class="pose-icon">😎</span>
+            <div>
+              <div class="pose-name">REF SIGNATURE</div>
+              <div class="pose-sub">Original 3/4 Smirk</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="gesture-grid" id="gesture-grid">
+          <button class="gesture-btn" data-clip="26_Low_Kick">🦵💥 Low Kick</button>
+          <button class="gesture-btn" data-clip="27_Front_Kick">🦶💥 Front Kick</button>
+          <button class="gesture-btn" data-clip="28_Calf_Kick">🦵⚡ Calf Kick</button>
+          <button class="gesture-btn" data-clip="29_Roundhouse_Kick">🥋💥 Roundhouse</button>
+          <button class="gesture-btn span-2" data-clip="30_Tornado_Kick">🌪️🦶 360° Tornado Kick</button>
+          <button class="gesture-btn" data-clip="20_Trump_Dance">🕺🇺🇸 Trump Dance</button>
+          <button class="gesture-btn" data-clip="21_Countdown_321">3️⃣2️⃣1️⃣ 3..2..1 Count</button>
+          <button class="gesture-btn" data-clip="22_Rub_Nose">😤👆 Rub Nose</button>
+          <button class="gesture-btn" data-clip="23_Finger_Throat">🔪🫡 Finger Throat</button>
+          <button class="gesture-btn" data-clip="24_Jab_Jab">🥊⚡ Jab-Jab</button>
+          <button class="gesture-btn" data-clip="25_Turn_Around">🔄🕺 Turn Around</button>
+          <button class="gesture-btn" data-clip="15_Middle_Finger">🖕 Middle Finger</button>
+          <button class="gesture-btn" data-clip="16_Clapping">👏 Clapping</button>
+          <button class="gesture-btn" data-clip="17_Walking_Hands">🚶🤌 Walking Hands</button>
+          <button class="gesture-btn" data-clip="18_Slap_At_Cam">🖐️💥 Slap at Cam</button>
+          <button class="gesture-btn" data-clip="19_Punch_Combo">🥊💥 Punch</button>
+          <button class="gesture-btn" data-clip="05_Thumbs_Up">👍 Thumbs Up</button>
+          <button class="gesture-btn" data-clip="03_Wave_Hello">👋 Wave Hello</button>
+          <button class="gesture-btn" data-clip="04_Peace_Sign_Wink">✌️ Peace + Wink</button>
+          <button class="gesture-btn" data-clip="06_Rock_On">🤘 Rock On</button>
+          <button class="gesture-btn" data-clip="07_Talking_Gestures">🗣️ Talking</button>
+          <button class="gesture-btn" data-clip="08_Shrug_IDunno">🤷 Shrug</button>
+          <button class="gesture-btn" data-clip="09_Point_Forward">👉 Point Forward</button>
+          <button class="gesture-btn" data-clip="10_HipHop_Groove">🎵 Hip-Hop Groove</button>
+          <button class="gesture-btn" data-clip="11_Celebrate_Cheer">🙌 Celebrate</button>
+          <button class="gesture-btn" data-clip="12_Thinking_ChinStroke">🤔 Chin Stroke</button>
+          <button class="gesture-btn" data-clip="13_Double_FingerGuns">👉👉 Finger Guns</button>
+          <button class="gesture-btn" data-clip="02_Idle_Cool">😌 Cool Idle</button>
+          <button class="gesture-btn" data-clip="14_FaceRig_Demo">🎭 Face Showcase</button>
+        </div>
+
+        <div class="transport-box">
+          <div class="transport-top">
+            <button class="mini-btn" id="btn-play-pause">⏸ Pause</button>
+            <span id="clip-label" class="clip-label">00_TPose_Exact</span>
+            <select id="anim-speed" class="speed-select" title="Playback Speed">
+              <option value="0.5">0.5×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.5">1.5×</option>
+            </select>
+          </div>
+          <input type="range" id="clip-scrubber" min="0" max="1" step="0.005" value="0" />
+        </div>
+      </aside>
+
+      <!-- Reference Comparison Floating Card -->
+      <div class="ref-card studio-ui" id="ref-card">
+        <div class="ref-card-header">
+          <span id="ref-card-title">STEREO · REFERENCE</span>
+          <button id="btn-close-ref" title="Hide Reference">✕</button>
+        </div>
+        <img id="ref-card-img" src="./reference.jpeg" alt="Original Character Reference" />
+      </div>
+
+      <!-- Floating Live Webcam PiP Monitor + Skeleton & Gesture HUD -->
+      <div class="webcam-pip hidden studio-ui" id="webcam-pip">
+        <div class="webcam-pip-header">
+          <span class="live-indicator" id="pip-live-dot"></span>
+          <span id="pip-title">WEBCAM MOCAP TRACKER</span>
+          <button id="btn-hide-pip" title="Minimize Preview">─</button>
+        </div>
+        <div class="webcam-stage mirrored" id="webcam-stage">
+          <video id="webcam-video" autoplay playsinline muted></video>
+          <canvas id="webcam-canvas" width="640" height="480"></canvas>
+          <div class="gesture-hud-badge hidden" id="gesture-hud-badge">
+            <span class="g-icon" id="g-hud-icon">✌️</span>
+            <span class="g-text" id="g-hud-text">Peace Sign · 97%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Face Rig, Live Webcam, Go Live Broadcast & Body Rig -->
+      <aside class="panel panel-right studio-ui">
+        <div class="tabs tabs-4">
+          <button class="tab active" data-tab="face">😀 Face</button>
+          <button class="tab tab-live" data-tab="live" id="tab-btn-live">🎥 Cam</button>
+          <button class="tab tab-broadcast" data-tab="broadcast" id="tab-btn-broadcast">📡 Go Live</button>
+          <button class="tab" data-tab="body">🦴 Body</button>
+        </div>
+
+        <!-- TAB 1: FACE RIG -->
+        <div class="tab-content active" id="tab-face">
+          <div class="quick-triggers">
+            <button class="trig-btn accent" id="trig-blink">👁️ Blink!</button>
+            <button class="trig-btn" id="trig-wink">😉 Wink</button>
+            <button class="trig-btn" id="trig-ahh">😮 Open Wide</button>
+            <button class="trig-btn" id="trig-smirk">😏 Ref Smirk</button>
+            <button class="trig-btn" id="trig-talk">🎙️ Auto-Talk: OFF</button>
+            <button class="trig-btn active" id="trig-autoblink">✨ Auto-Blink: ON</button>
+          </div>
+
+          <div class="section-label">
+            <span>MOUTH &amp; JAW RIG</span>
+            <button class="link-btn" id="btn-reset-face">Reset Face</button>
+          </div>
+
+          <div class="slider-row highlight-row">
+            <label for="m-mouthOpen">Mouth Open (Jaw + Teeth)</label>
+            <input type="range" id="m-mouthOpen" data-morph="mouthOpen" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="m-smirk">Signature Smirk</label>
+            <input type="range" id="m-smirk" data-morph="smirk" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="m-smile">Happy Smile</label>
+            <input type="range" id="m-smile" data-morph="smile" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="m-mouthO">Round "OO" Mouth</label>
+            <input type="range" id="m-mouthO" data-morph="mouthO" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="m-mouthWide">Wide "AA / EE"</label>
+            <input type="range" id="m-mouthWide" data-morph="mouthWide" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="m-frown">Skeptical Frown</label>
+            <input type="range" id="m-frown" data-morph="frown" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+
+          <div class="section-label">
+            <span>EYELIDS, BLINK &amp; GAZE</span>
+            <label class="inline-chk"><input type="checkbox" id="chk-follow-cursor" /> Follow Cursor</label>
+          </div>
+
+          <div class="slider-row highlight-row">
+            <label for="m-blinkBoth">Blink Both Eyes</label>
+            <input type="range" id="m-blinkBoth" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="m-blinkLeft">Blink Left Eye</label>
+            <input type="range" id="m-blinkLeft" data-morph="blinkLeft" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="m-blinkRight">Blink Right Eye</label>
+            <input type="range" id="m-blinkRight" data-morph="blinkRight" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="m-eyeWide">Wide Surprised Eyes</label>
+            <input type="range" id="m-eyeWide" data-morph="eyeWide" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+
+          <div class="gaze-container">
+            <div class="gaze-pad" id="gaze-pad" title="Drag to aim Eye_L &amp; Eye_R bones!">
+              <div class="gaze-cross-h"></div>
+              <div class="gaze-cross-v"></div>
+              <div class="gaze-dot" id="gaze-dot"></div>
+            </div>
+            <div class="gaze-help">
+              <strong>Eye Gaze Bone Target</strong>
+              <span>Drag pad or enable <em>Follow Cursor</em> to rotate <code>Eye_L</code> &amp; <code>Eye_R</code></span>
+              <button class="mini-btn" id="btn-center-gaze">Center Eyes</button>
+            </div>
+          </div>
+
+          <div class="section-label"><span>EYEBROWS</span></div>
+          <div class="slider-row">
+            <label for="m-browSuave">Suave Arch (Ref)</label>
+            <input type="range" id="m-browSuave" data-morph="browSuave" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="m-browUp">Raise Brows</label>
+            <input type="range" id="m-browUp" data-morph="browUp" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+          <div class="slider-row">
+            <label for="m-browFurrow">Furrow Brows</label>
+            <input type="range" id="m-browFurrow" data-morph="browFurrow" min="0" max="1" step="0.01" value="0" />
+            <span class="val">0%</span>
+          </div>
+        </div>
+
+        <!-- TAB 2: LIVE WEBCAM MOCAP & GESTURE CONTROL -->
+        <div class="tab-content" id="tab-live">
+          <div class="iframe-bypass-card hidden" id="iframe-bypass-card">
+            <div class="bypass-header">
+              <span>🔓 BYPASS PREVIEW IFRAME CAMERA LOCK</span>
+            </div>
+            <p class="bypass-desc">
+              Embedded preview iframes block direct camera prompts (<code>NotAllowedError</code>). Use either 1-click bypass below for <strong>real live webcam tracking</strong>:
+            </p>
+            <div class="bypass-actions">
+              <button class="bypass-primary-btn" id="btn-popout-bridge">
+                🪟 Pop-Out Camera Relay
+              </button>
+              <a class="bypass-tab-link" id="link-open-full-studio" href="./" target="_blank" rel="noopener">
+                ↗ Open Full Studio Tab
+              </a>
+            </div>
+          </div>
+
+          <div class="live-hero-card">
+            <div class="live-status-row">
+              <span class="status-pill" id="mocap-status-pill">IDLE</span>
+              <span class="status-text" id="mocap-status-text">Ready to track Face, Body &amp; Hand Gestures</span>
+            </div>
+
+            <div class="live-btn-group-3">
+              <button class="live-start-btn" id="btn-start-webcam">🎥 Live Cam</button>
+              <button class="live-demo-btn" id="btn-video-mocap" title="Drive the 3D rig from any .mp4 / .webm video file">🎞️ Video</button>
+              <button class="live-demo-btn" id="btn-demo-mocap" title="Test Live Rig &amp; Gesture HUD with synthetic mocap">🧪 Demo</button>
+            </div>
+            <input type="file" id="video-file-input" accept="video/*" hidden />
+
+            <div class="cam-row">
+              <select id="camera-select" class="bone-select compact-sel" title="Select Camera Device">
+                <option value="">Default Webcam</option>
+              </select>
+              <button class="mini-btn" id="btn-calibrate" title="Zero Head Rotation to Current Posture">🎯 Calibrate</button>
+            </div>
+          </div>
+
+          <!-- RECORD AVATAR SESSION CARD -->
+          <div class="rec-session-card">
+            <div class="rec-session-top">
+              <button class="rec-master-btn" id="btn-record-avatar-panel">
+                ⏺ Record Avatar Session
+              </button>
+              <label class="inline-chk" title="Include Microphone Voice in Avatar Video Recording">
+                <input type="checkbox" id="chk-rec-mic" checked /> 🎤 Mic
+              </label>
+            </div>
+            <div class="rec-status-sub" id="rec-status-sub">
+              Captures clean 30 FPS 3D avatar video + optional voice (no UI clutter)
+            </div>
+            <div class="recorded-preview-wrap hidden" id="recorded-session-card">
+              <video id="recorded-preview-video" controls playsinline></video>
+              <div class="rec-dl-row">
+                <span id="recorded-meta-label">Session Saved</span>
+                <a id="btn-dl-last-rec" class="mini-btn rec-dl-link" href="#" download="avatar_session.webm">
+                  ⬇️ Save Video Again
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK ACTIONS OVER WEBCAM -->
+          <div class="section-label">
+            <span>⚡ QUICK ACTIONS (OVERRIDE WEBCAM)</span>
+            <label class="inline-chk" style="font-size: 9.5px; text-transform: none; letter-spacing: 0;">
+              <input type="checkbox" id="chk-hold-quick-action" /> 📌 Hold Loop
+            </label>
+          </div>
+          <div class="quick-triggers webcam-quick-grid">
+            <button class="trig-btn" data-clip="26_Low_Kick">🦵💥 Low Kick</button>
+            <button class="trig-btn" data-clip="27_Front_Kick">🦶💥 Front Kick</button>
+            <button class="trig-btn" data-clip="28_Calf_Kick">🦵⚡ Calf Kick</button>
+            <button class="trig-btn" data-clip="29_Roundhouse_Kick">🥋💥 Roundhouse</button>
+            <button class="trig-btn" data-clip="30_Tornado_Kick">🌪️🦶 Tornado Kick</button>
+            <button class="trig-btn" data-clip="20_Trump_Dance">🕺🇺🇸 Trump Dance</button>
+            <button class="trig-btn" data-clip="21_Countdown_321">3️⃣2️⃣1️⃣ 3..2..1</button>
+            <button class="trig-btn" data-clip="22_Rub_Nose">😤👆 Rub Nose</button>
+            <button class="trig-btn" data-clip="23_Finger_Throat">🔪🫡 Throat</button>
+            <button class="trig-btn" data-clip="24_Jab_Jab">🥊⚡ Jab-Jab</button>
+            <button class="trig-btn" data-clip="25_Turn_Around">🔄🕺 Turn 360°</button>
+            <button class="trig-btn" data-clip="15_Middle_Finger">🖕 Middle Finger</button>
+            <button class="trig-btn" data-clip="16_Clapping">👏 Clapping</button>
+            <button class="trig-btn" data-clip="17_Walking_Hands">🚶🤌 Walk Hands</button>
+            <button class="trig-btn" data-clip="18_Slap_At_Cam">🖐️💥 Slap Cam</button>
+            <button class="trig-btn" data-clip="19_Punch_Combo">🥊💥 Punch</button>
+            <button class="trig-btn" data-clip="05_Thumbs_Up">👍 Thumbs Up</button>
+            <button class="trig-btn" data-clip="07_Talking_Gestures">🗣️ Talking</button>
+          </div>
+
+          <div class="section-label">
+            <span>INTEGRATED VIRTUAL CAMERA MODE (CALLS · NO OBS)</span>
+          </div>
+
+          <!-- INTEGRATED OBS-FREE VIRTUAL CAMERA (INSIDE WEBCAM SECTION) -->
+          <div class="vcam-hero-card" id="vcam-section">
+            <div class="live-status-row">
+              <span class="status-pill" id="vcam-status-pill">OFFLINE</span>
+              <span class="status-text" id="vcam-status-text">Chromebook Virtual Cam · No OBS Needed</span>
+              <span class="vcam-ext-badge" id="vcam-ext-badge">⚡ Ready</span>
+            </div>
+
+            <button class="vcam-master-btn" id="btn-vcam-master">
+              📹 START VIRTUAL CAMERA MODE
+            </button>
+
+            <div class="vcam-preview-wrap hidden" id="vcam-preview-wrap">
+              <video id="vcam-self-preview" autoplay muted playsinline></video>
+              <span class="vcam-preview-badge">🟢 LIVE GPU STREAM OUTPUT</span>
+            </div>
+
+            <div class="vcam-stability-bar" id="vcam-stability-bar">
+              🛡️ Zero-Copy GPU Stream · No Studio Lag · Auto-Heal Ready
+            </div>
+
+            <div class="vcam-options-row">
+              <label class="inline-chk" title="Flip horizontally for Google Meet / Zoom">
+                <input type="checkbox" id="chk-vcam-mirror" /> 🪞 Mirror Video
+              </label>
+              <select id="sel-vcam-res" class="vcam-select" title="Virtual Camera Stream Resolution">
+                <option value="540p" selected>⚡ 540p Turbo (Zero-Lag)</option>
+                <option value="720p">720p HD</option>
+                <option value="1080p">1080p Full HD</option>
+              </select>
+            </div>
+
+            <input
+              type="text"
+              id="inp-vcam-nametag"
+              class="plat-input"
+              placeholder="Optional Call Lower-Third Nameplate (e.g. Stereo III)"
+              maxlength="36"
+            />
+
+            <div class="stage-bg-row">
+              <button class="bg-chip active" data-bg="studio">🌑 Studio</button>
+              <button class="bg-chip" data-bg="green">🟢 Green</button>
+              <button class="bg-chip" data-bg="blue">🔵 Blue</button>
+              <button class="bg-chip" data-bg="alpha">🏁 Alpha</button>
+              <button class="bg-chip" data-bg="cyber">🌆 Neon</button>
+            </div>
+
+            <div class="meet-btn-row">
+              <button class="mini-btn meet-action vcam-pip-btn" id="btn-vcam-pip" title="Float mini self-view corner window over calls &amp; keep background tab at 30 FPS!">
+                🪟 Float Mini PiP View
+              </button>
+              <button class="mini-btn meet-action vcam-window-btn" id="btn-vcam-clean-win" title="Open zero-UI 16:9 HD Avatar Receiver Tab for Google Meet / Zoom Tab Share">
+                🪟 Clean Virtual Cam Tab
+              </button>
+            </div>
+
+            <div class="vcam-ext-box">
+              <div class="vcam-ext-title">
+                <span>🔌 Connect as Real Webcam to Any Call Service (Chromebook)</span>
+              </div>
+              <a
+                class="vcam-dl-btn"
+                href="./chromebook-avatar-vcam-extension.zip"
+                download="chromebook-avatar-vcam-extension.zip"
+              >
+                ⬇️ Download Chromebook Virtual Cam Extension (.zip)
+              </a>
+              <div class="meet-steps">
+                <strong>1. True Camera Dropdown (Meet / Zoom / Discord / Teams / TG):</strong> Extract <code>.zip</code> in Chromebook <em>Files</em> → <code>chrome://extensions</code> → <strong>Developer mode ON</strong> → <strong>Load unpacked</strong> → select <strong>🎭 3D Character Avatar Cam (HD)</strong>!<br />
+                <strong>2. Locked / School Chromebook:</strong> Click <em>🪟 Clean Virtual Cam Tab</em> → in your call click <strong>Share Chrome Tab → “🎭 3D Avatar Virtual Camera”</strong>!
+              </div>
+            </div>
+          </div>
+
+          <div class="detected-gesture-box" id="detected-gesture-box">
+            <div class="dg-icon" id="dg-icon">✋</div>
+            <div class="dg-info">
+              <div class="dg-title" id="dg-title">Show a Hand Gesture to Camera</div>
+              <div class="dg-sub" id="dg-sub">Supports 👋 Wave · ✌️ Peace · 👍 Thumbs Up · 🤘 Rock · 👉 Point · ✊ Fist</div>
+            </div>
+          </div>
+
+          <div class="section-label"><span>TRACKED RIG CHANNELS</span></div>
+
+          <label class="chk-card">
+            <input type="checkbox" id="chk-track-face" checked />
+            <div>
+              <strong>Face, Mouth, Blink &amp; 3D Head</strong>
+              <span>52 ARKit blendshapes → jaw, visemes, winks, gaze &amp; brows</span>
+            </div>
+          </label>
+
+          <label class="chk-card">
+            <input type="checkbox" id="chk-track-body" checked />
+            <div>
+              <strong>Upper-Body &amp; Arms 3D Pose</strong>
+              <span>Tracks spine lean, shoulders, elbows &amp; T-pose/waves</span>
+            </div>
+          </label>
+
+          <label class="chk-card">
+            <input type="checkbox" id="chk-track-hands" checked />
+            <div>
+              <strong>21-Point 5-Finger Hand Rig</strong>
+              <span>Curls &amp; spreads all 30 Left &amp; Right finger bones live</span>
+            </div>
+          </label>
+
+          <label class="chk-card accent-card">
+            <input type="checkbox" id="chk-gesture-clips" />
+            <div>
+              <strong>Hand Signs Trigger Full-Body Gestures</strong>
+              <span>Flashing ✌️ / 👍 / 👋 / 🤘 / 👉 fires stylized gesture animations!</span>
+            </div>
+          </label>
+
+          <div class="section-label"><span>TUNING &amp; AUDIO LIP-SYNC</span></div>
+
+          <div class="bone-controls-top">
+            <label class="inline-chk">
+              <input type="checkbox" id="chk-mirror" checked /> Mirror Mode (Selfie)
+            </label>
+            <button class="mini-btn" id="btn-mic-lipsync">🎤 Mic Lip-Sync: OFF</button>
+          </div>
+
+          <div class="slider-row">
+            <label for="mocap-smooth">Motion Responsiveness</label>
+            <input type="range" id="mocap-smooth" min="0.15" max="0.95" step="0.05" value="0.68" />
+            <span class="val" id="mocap-smooth-val">68%</span>
+          </div>
+          <div class="slider-row">
+            <label for="mocap-mouth-gain">Mouth Open Boost</label>
+            <input type="range" id="mocap-mouth-gain" min="0.8" max="2.2" step="0.05" value="1.25" />
+            <span class="val" id="mocap-mouth-gain-val">1.25×</span>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-item">
+              <span>Mouth</span>
+              <div class="tele-bar"><div id="tele-mouth"></div></div>
+            </div>
+            <div class="tele-item">
+              <span>Blink L</span>
+              <div class="tele-bar"><div id="tele-bl"></div></div>
+            </div>
+            <div class="tele-item">
+              <span>Blink R</span>
+              <div class="tele-bar"><div id="tele-br"></div></div>
+            </div>
+            <div class="tele-item">
+              <span>Smile</span>
+              <div class="tele-bar"><div id="tele-smile"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: GO LIVE MULTI-PLATFORM RTMP LIVESTREAM HUB -->
+        <div class="tab-content" id="tab-broadcast">
+          <div class="broadcast-hero">
+            <div class="live-status-row">
+              <span class="status-pill" id="rtmp-status-pill">OFFLINE</span>
+              <span class="status-text" id="rtmp-status-text">Direct RTMP Multi-Stream Broadcast</span>
+            </div>
+
+            <div class="aspect-row">
+              <button class="aspect-btn active" data-aspect="16:9" id="btn-aspect-16-9">🖥️ 16:9 HD (YT / X / TG)</button>
+              <button class="aspect-btn" data-aspect="9:16" id="btn-aspect-9-16">📱 9:16 Vertical (TikTok / IG)</button>
+            </div>
+
+            <div class="bone-controls-top">
+              <label class="inline-chk">
+                <input type="checkbox" id="chk-rtmp-mic" checked /> 🎤 Stream Mic Audio
+              </label>
+              <span class="rtmp-metrics" id="rtmp-metrics">30 FPS · H.264/AAC</span>
+            </div>
+
+            <button class="golive-master-btn" id="btn-golive-master">
+              🔴 START LIVE MULTI-STREAM
+            </button>
+          </div>
+
+          <div class="section-label">
+            <span>RTMP LIVESTREAM DESTINATIONS (CHECK ANY)</span>
+          </div>
+
+          <div id="rtmp-platforms-list" class="rtmp-platforms-list"></div>
+
+          <div class="meet-btn-row" style="margin-top: 6px">
+            <a class="mini-btn meet-action" id="link-clean-tab" href="./?clean=1" target="_blank" rel="noopener">
+              ↗ Clean Broadcast Feed
+            </a>
+            <button class="mini-btn meet-action" id="btn-copy-obs-url">
+              📋 Copy Broadcast URL
+            </button>
+          </div>
+
+          <div class="section-label" style="margin-top: 10px">
+            <span>PRISM LIVE STUDIO 3D VSTREAMER (.VRM)</span>
+          </div>
+          <div class="prism-vrm-card">
+            <div class="prism-vrm-desc">
+              Exported in native <strong>UniVRM 0.x (VRM 0.0)</strong> format with <strong>55 HumanBones</strong>, <strong>Joy / Angry / Sorrow / Fun</strong> emotions &amp; <strong>ARKit 52 Face Capture</strong> for direct import into <strong>PRISM Live Studio</strong>!
+            </div>
+            <a class="vcam-dl-btn prism-dl-btn" href="./character_rigged.vrm?v=prism1" download="character_rigged.vrm">
+              ⬇️ Download .VRM for PRISM Live (3D VStreamer)
+            </a>
+            <div class="meet-steps">
+              <strong>PRISM Live App Steps:</strong> Open PRISM Live → tap <strong>VTuber</strong> → select <strong>3D Avatar</strong> → tap <strong>+ (Import VRM)</strong> → pick <code>character_rigged.vrm</code>!
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: MANUAL BODY & HAND BONE POSER -->
+        <div class="tab-content" id="tab-body">
+          <div class="poser-notice">
+            Select any of the <strong>66 skeletal bones</strong> below to rotate it with the <strong>3D Viewport Gizmo</strong> or XYZ sliders!
+          </div>
+
+          <div class="bone-controls-top">
+            <label class="inline-chk">
+              <input type="checkbox" id="chk-gizmo" checked /> Show 3D Rotation Gizmo
+            </label>
+            <button class="link-btn" id="btn-reset-bones">Reset All to T-Pose</button>
+          </div>
+
+          <label class="field-label" for="bone-select">Active Bone</label>
+          <select id="bone-select" class="bone-select"></select>
+
+          <div class="slider-row">
+            <label for="bone-rx">Rotate X (Pitch)</label>
+            <input type="range" id="bone-rx" min="-180" max="180" step="1" value="0" />
+            <span class="val" id="bone-rx-val">0°</span>
+          </div>
+          <div class="slider-row">
+            <label for="bone-ry">Rotate Y (Yaw)</label>
+            <input type="range" id="bone-ry" min="-180" max="180" step="1" value="0" />
+            <span class="val" id="bone-ry-val">0°</span>
+          </div>
+          <div class="slider-row">
+            <label for="bone-rz">Rotate Z (Roll)</label>
+            <input type="range" id="bone-rz" min="-180" max="180" step="1" value="0" />
+            <span class="val" id="bone-rz-val">0°</span>
+          </div>
+          <button class="mini-btn full-w" id="btn-zero-selected-bone">Zero Selected Bone</button>
+
+          <div class="section-label"><span>5-FINGER HAND GESTURE PRESETS</span></div>
+          <div class="hand-side-row">
+            <span>Target Hand:</span>
+            <label><input type="radio" name="hand-side" value="L" checked /> Left</label>
+            <label><input type="radio" name="hand-side" value="R" /> Right</label>
+            <label><input type="radio" name="hand-side" value="BOTH" /> Both</label>
+          </div>
+          <div class="quick-triggers">
+            <button class="trig-btn" data-handpose="open">🖐️ Open T-Pose</button>
+            <button class="trig-btn" data-handpose="relax">🫱 Relaxed</button>
+            <button class="trig-btn" data-handpose="fist">✊ Fist</button>
+            <button class="trig-btn" data-handpose="thumbs">👍 Thumbs Up</button>
+            <button class="trig-btn" data-handpose="middle">🖕 Middle</button>
+            <button class="trig-btn" data-handpose="peace">✌️ Peace V</button>
+            <button class="trig-btn" data-handpose="point">👉 Point</button>
+            <button class="trig-btn" data-handpose="rock">🤘 Rock Horns</button>
+          </div>
+
+          <div class="section-label"><span>AVATAR &amp; EXTENSION EXPORTS</span></div>
+          <div class="export-cards">
+            <a class="exp-card ext-exp" href="./chromebook-avatar-vcam-extension.zip?v=v130" download="chromebook-avatar-vcam-extension.zip">
+              <strong>🧩 Download Virtual Camera Chrome Extension (.zip)</strong>
+              <span>v1.3.0 · Google Meet · Zoom · Discord · Teams · Chromebook Ready</span>
+            </a>
+            <a class="exp-card prism-exp" id="exp-card-vrm0" href="./character_rigged.vrm?v=prism1" download="character_rigged.vrm">
+              <strong id="exp-title-vrm0">🎭 Download VRM 0.x — PRISM Live &amp; VTuber (.vrm)</strong>
+              <span>PRISM Live 3D VStreamer · VRoidHub · VSeeFace · 60 BlendShapes</span>
+            </a>
+            <a class="exp-card" id="exp-card-glb" href="./character_rigged_tpose.glb?v=qa32" download="character_rigged_tpose.glb">
+              <strong id="exp-title-glb">📦 Download glTF 2.0 (.glb)</strong>
+              <span>Exact T-Pose Bind · 66 Bones · 31 Animation Clips</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Floating 6-Character Roster Selector Dock -->
+      <nav class="char-roster-dock studio-ui" id="char-roster-dock" aria-label="Character Selector">
+        <div class="char-dock-header">
+          <span class="char-dock-title">🎭 SELECT CHARACTER</span>
+          <div class="char-dock-right">
+            <span class="char-dock-sub" id="char-active-label">1/6 · Stereo Hero</span>
+            <a class="char-dock-ext-btn" href="./chromebook-avatar-vcam-extension.zip?v=v130" download="chromebook-avatar-vcam-extension.zip" title="Download Chrome / Chromebook Virtual Camera Extension (.zip v1.3.0)">
+              🧩 VCam Extension (.ZIP)
+            </a>
+          </div>
+        </div>
+        <div class="char-dock-grid" id="char-dock-grid">
+          <button class="char-card active" data-char="stereo" title="1 · Stereo Hero (Original Afro + Smirk)">
+            <img src="./characters/stereo_thumb.png?v=mc3" alt="Stereo Hero" />
+            <span class="char-card-name">Stereo</span>
+          </button>
+          <button class="char-card" data-char="ded" title="2 · DED · Ghosted Skull (GHOSTED Cap + 39.6° Thermometer)">
+            <img src="./characters/ded_thumb.png?v=mc3" alt="DED Ghosted Skull" />
+            <span class="char-card-name">Ghosted</span>
+          </button>
+          <button class="char-card" data-char="panda" title="3 · Franken-Panda Boss (Green Aviators + Trench Coat)">
+            <img src="./characters/panda_thumb.png?v=mc3" alt="Franken-Panda Boss" />
+            <span class="char-card-name">Panda</span>
+          </button>
+          <button class="char-card" data-char="repostony" title="4 · Repostony Brute (Repost Eyes + Handlebar Mustache)">
+            <img src="./characters/repostony_thumb.png?v=mc6" alt="Repostony Brute" />
+            <span class="char-card-name">Repostony</span>
+          </button>
+          <button class="char-card" data-char="ting" title="5 · Ting · Influencer Skelly (Orange Beanie + Ribcage Tank)">
+            <img src="./characters/ting_thumb.png?v=mc3" alt="Ting Influencer Skeleton" />
+            <span class="char-card-name">Ting</span>
+          </button>
+          <button class="char-card" data-char="toasted_xtra" title="6 · Toasted Toon Cat (Exclamation Eyes + TOON Jersey)">
+            <img src="./characters/toasted_xtra_thumb.png?v=mc4" alt="Toasted Toon Cat" />
+            <span class="char-card-name">Toon Cat</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Subtle Viewport Hint -->
+      <div class="viewport-hint studio-ui">
+        1–6: Switch Character · Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · H: Clean Feed
+      </div>
+    </div>
+
+  </body>
+</html>
