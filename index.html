@@ -5,15 +5,191 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="arena-avatar-studio" content="producer" />
     <title>3D Character Rig Studio — T-Pose, VRM, Live Webcam &amp; Chromebook Virtual Cam</title>
-    <script type="module" crossorigin src="/assets/main-qjqvIJYI.js"></script>
+    <script type="module" crossorigin src="/assets/main-CIvGR0b6.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-P2Xu9kJm.js">
     <link rel="modulepreload" crossorigin href="/assets/webcam_mocap-3FWF_VtF.js">
-    <link rel="stylesheet" crossorigin href="/assets/main-D47ONidC.css">
+    <link rel="stylesheet" crossorigin href="/assets/main-LsewizMY.css">
   </head>
   <body>
     <div id="app">
-      <!-- 3D WebGL Viewport -->
-      <div id="viewport"></div>
+      <!-- Live Website Co-Browsing & Stream Stage (rendered beneath Transparent 3D Avatar Overlay) -->
+      <section id="web-browse-stage" class="web-browse-stage hidden" aria-label="Live Website Browser Stage">
+        <div class="web-browser-bar">
+          <div class="web-nav-btns">
+            <button type="button" class="web-icon-btn" id="btn-web-home" title="Browser Home &amp; Web Search">🏠</button>
+            <button type="button" class="web-icon-btn" id="btn-web-back" title="Back">◀</button>
+            <button type="button" class="web-icon-btn" id="btn-web-fwd" title="Forward">▶</button>
+            <button type="button" class="web-icon-btn" id="btn-web-reload" title="Reload Website">↻</button>
+            <button
+              type="button"
+              class="web-mode-btn active"
+              id="btn-web-proxy-mode"
+              title="Smart Proxy strips X-Frame-Options so websites load inside Studio. Switch to Direct for YouTube/interactive embeds."
+            >
+              🛡️ Proxy
+            </button>
+          </div>
+
+          <div class="web-url-form" id="web-url-form">
+            <span class="web-url-globe">🌐</span>
+            <input
+              type="text"
+              id="web-url-input"
+              class="web-url-input"
+              value=""
+              placeholder="Enter URL, Unstoppable Domain (.crypto, .x, .nft, .unstoppable) or search…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="web-go-btn" id="btn-web-go">Go / Search</button>
+          </div>
+
+          <div class="web-quick-sites">
+            <button type="button" class="web-site-chip" data-site="sandy.nft" data-mode="proxy" title="Unstoppable Domain (.nft -> Live IPFS Website)">💎 sandy.nft</button>
+            <button type="button" class="web-site-chip" data-site="hashoshi.crypto" data-mode="proxy" title="Unstoppable Domain (.crypto -> Live IPFS Website)">🎓 hashoshi.crypto</button>
+            <button type="button" class="web-site-chip" data-site="brad.crypto" data-mode="proxy" title="Unstoppable Domain On-Chain Profile">🔗 brad.crypto</button>
+            <button type="button" class="web-site-chip" data-site="https://en.wikipedia.org/wiki/Virtual_YouTuber" data-mode="proxy">📚 Wiki</button>
+            <button type="button" class="web-site-chip" data-site="https://news.ycombinator.com" data-mode="proxy">🔥 HN</button>
+            <button type="button" class="web-site-chip" id="btn-chip-search-home">🔍 Search</button>
+          </div>
+
+          <div class="web-bar-actions">
+            <button
+              type="button"
+              class="web-action-pill"
+              id="btn-bar-lock-avatar"
+              title="Lock/Unlock Avatar Overlay Position (when locked, clicks pass straight through to the website)"
+            >
+              ✋ Move Avatar
+            </button>
+            <button
+              type="button"
+              class="web-action-pill deck-pill active"
+              id="btn-bar-toggle-deck"
+              title="Show / Hide Movable Soundboard &amp; Action Board Modal"
+            >
+              🎛️ Sound &amp; Actions
+            </button>
+            <button
+              type="button"
+              class="web-action-pill"
+              id="btn-web-theater"
+              title="Full-Screen Browser Mode — hides Left &amp; Right Studio panels for maximum website space!"
+            >
+              🖥️ Full View
+            </button>
+            <button
+              type="button"
+              class="web-rec-btn"
+              id="btn-rec-browser-session"
+              title="Record Live Browser Session + Transparent 3D Avatar + Soundboard FX (.webm)"
+            >
+              🔴 Rec Session
+            </button>
+            <button
+              type="button"
+              class="web-exit-btn"
+              id="btn-exit-web-stage"
+              title="Exit Website Stage &amp; Return to Standard 3D Studio"
+            >
+              ✕ Exit Web
+            </button>
+          </div>
+        </div>
+
+        <div id="web-loading-bar" class="web-loading-bar hidden">
+          <div class="web-loading-fill"></div>
+          <span id="web-loading-label">Loading website…</span>
+        </div>
+
+        <!-- Native In-DOM Browser Start Hub & Instant Search Results (100% immune to iframe blocks!) -->
+        <div id="web-portal-view" class="web-portal-view">
+          <div class="web-portal-inner">
+            <div class="web-portal-hero">
+              <div class="web-portal-badge">🌐 WEB2 + WEB3 (UNSTOPPABLE DOMAINS · ENS · IPFS) · AVATAR α=0 OVERLAY</div>
+              <h2>Browse Any Website or Unstoppable Domain</h2>
+              <p>Supports Web2 URLs plus native on-chain <b>.crypto, .x, .nft, .wallet, .unstoppable, .polygon, .dao, .888, .zil, .eth &amp; ipfs://</b> resolution!</p>
+              <div class="web-portal-search-box">
+                <input
+                  type="text"
+                  id="web-portal-query"
+                  placeholder="Enter URL, Unstoppable Domain (e.g. sandy.nft, hashoshi.crypto, myetherwallet.crypto, brad.crypto) or search…"
+                  autocomplete="off"
+                />
+                <button type="button" id="btn-portal-search">🔍 Open / Search</button>
+              </div>
+              <div class="web-portal-cards">
+                <button type="button" class="web-p-card" data-site="sandy.nft" data-mode="proxy">
+                  <span>💎</span><strong>sandy.nft</strong><small>Live IPFS Website</small>
+                </button>
+                <button type="button" class="web-p-card" data-site="hashoshi.crypto" data-mode="proxy">
+                  <span>🎓</span><strong>hashoshi.crypto</strong><small>Live IPFS Crypto Site</small>
+                </button>
+                <button type="button" class="web-p-card" data-site="myetherwallet.crypto" data-mode="proxy">
+                  <span>🦊</span><strong>myetherwallet.crypto</strong><small>IPFS Web3 dApp</small>
+                </button>
+                <button type="button" class="web-p-card" data-site="brad.crypto" data-mode="proxy">
+                  <span>🔗</span><strong>brad.crypto</strong><small>On-Chain UD Profile</small>
+                </button>
+                <button type="button" class="web-p-card" data-site="vitalik.eth" data-mode="proxy">
+                  <span>⟠</span><strong>vitalik.eth</strong><small>ENS Decentralized</small>
+                </button>
+                <button type="button" class="web-p-card" data-site="https://en.wikipedia.org/wiki/Virtual_YouTuber" data-mode="proxy">
+                  <span>📚</span><strong>Wikipedia</strong><small>VTuber Encyclopedia</small>
+                </button>
+              </div>
+            </div>
+
+            <div id="web-search-results-wrap" class="web-search-results-wrap hidden">
+              <div class="web-sr-header">
+                <strong id="web-sr-title">Search Results</strong>
+                <button type="button" class="mini-btn" id="btn-sr-clear">← Back to Quick Sites</button>
+              </div>
+              <div id="web-search-results-list" class="web-search-results-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <iframe
+          id="web-browse-iframe"
+          class="web-browse-iframe hidden"
+          title="Live Co-Browsing Website Viewport"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation"
+          referrerpolicy="no-referrer"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write"
+        ></iframe>
+      </section>
+
+      <!-- 3D WebGL Viewport (Full-Screen in Studio Mode, Free-Positionable Transparent Overlay in Web Mode!) -->
+      <div id="viewport">
+        <!-- Free-Position & Resize Frame Gizmo for Transparent Avatar Overlay -->
+        <div id="avatar-overlay-gizmo" class="avatar-overlay-gizmo hidden">
+          <div class="avatar-gizmo-bar" id="avatar-gizmo-drag-bar" title="Drag to move Avatar Overlay anywhere over the website">
+            <span class="avatar-gizmo-grip">⠿ ✥ Avatar (α=0)</span>
+            <span class="avatar-gizmo-dims" id="avatar-gizmo-dims">340×430</span>
+            <div class="avatar-gizmo-btns">
+              <button type="button" class="av-g-btn active" id="btn-av-drag-mode" title="Toggle Drag-to-Move vs 3D Camera Orbit inside frame">
+                ✋ Move
+              </button>
+              <button type="button" class="av-g-btn" id="btn-av-flip" title="Flip / Mirror Avatar Horizontally">
+                🪞
+              </button>
+              <button type="button" class="av-g-btn lock-btn" id="btn-av-lock" title="Lock Avatar Position &amp; Enable Full Click-Through to Website">
+                🔒 Lock
+              </button>
+            </div>
+          </div>
+          <!-- Full-surface drag catcher when in Move mode (scroll wheel also scales!) -->
+          <div id="avatar-box-drag-surface" class="avatar-box-drag-surface" title="Drag to move Avatar · Scroll wheel to resize · Click '🔍 Orbit' above to rotate 3D angle"></div>
+          <!-- 4 Corner + 2 Edge Free-Resize Handles -->
+          <div class="av-resize-handle nw" data-av-resize="nw" title="Drag corner to resize Avatar"></div>
+          <div class="av-resize-handle ne" data-av-resize="ne" title="Drag corner to resize Avatar"></div>
+          <div class="av-resize-handle sw" data-av-resize="sw" title="Drag corner to resize Avatar"></div>
+          <div class="av-resize-handle se" data-av-resize="se" title="Drag corner to resize Avatar"></div>
+          <div class="av-resize-handle e" data-av-resize="e" title="Drag edge to widen Avatar"></div>
+          <div class="av-resize-handle s" data-av-resize="s" title="Drag edge to adjust Avatar height"></div>
+        </div>
+      </div>
 
       <!-- 9:16 Vertical Framing Guide (for TikTok / Instagram Live / Shorts) -->
       <div id="vertical-guide" class="vertical-guide hidden">
@@ -61,12 +237,14 @@
         </div>
 
         <div class="view-toggles">
+          <button type="button" class="toggle-btn browse-jump-pill" id="btn-jump-browse" title="Open Live Website Browser + Transparent 3D Avatar + Movable Soundboard &amp; Action Deck">🌐 Browse &amp; Stream</button>
+          <button type="button" class="toggle-btn" id="btn-toggle-deck-top" title="Open / Move Floating Soundboard &amp; Action Board Modal">🎛️ Deck</button>
           <button class="toggle-btn active" id="btn-cel" title="Comic Cel-Shading &amp; Ink Outlines">✒️ Comic</button>
           <button class="toggle-btn" id="btn-skeleton" title="Show 66-Bone Armature X-Ray">🦴 Bones</button>
           <button class="toggle-btn active" id="btn-ref" title="Toggle Original Reference Image">🖼️ Ref</button>
           <button class="toggle-btn" id="btn-clean-view" title="Clean Avatar Feed for Google Meet / OBS (Shortcut: H)">🧼 Clean</button>
-          <button class="record-top-btn" id="btn-record-avatar" title="Record 3D Avatar Session to Video (.mp4 / .webm)">
-            ⏺ Record Avatar
+          <button class="record-top-btn" id="btn-record-avatar" title="Record 3D Avatar Video with Transparent Alpha=0 Background (.webm VP9/VP8)">
+            ⏺ Record (α=0)
           </button>
           <a class="download-btn popout-top-btn hidden" id="btn-top-fulltab" href="./" target="_blank" rel="noopener" title="Open Full 3D Studio in a Top-Level Tab (Unlocks Native Camera &amp; Mic)">
             ↗ Full Tab
@@ -74,10 +252,10 @@
           <a class="download-btn ext-btn" id="dl-top-ext" href="./chromebook-avatar-vcam-extension.zip?v=v130" download="chromebook-avatar-vcam-extension.zip" title="Download Chrome / Chromebook Virtual Camera Extension (.zip v1.3.0 — stream your 3D Avatar into Google Meet, Zoom, Discord, Teams &amp; Telegram)">
             🧩 Extension (.ZIP)
           </a>
-          <a class="download-btn vrm-btn" id="dl-top-vrm" href="./character_rigged.vrm?v=prism1" download="character_rigged.vrm" title="Download PRISM Live Studio / VTuber 3D Avatar (.VRM 0.x · 55 HumanBones · 60 BlendShapes &amp; ARKit Face Capture)">
+          <a class="download-btn vrm-btn" id="dl-top-vrm" href="./character_rigged.vrm?v=slim2" download="character_rigged.vrm" title="Download PRISM Live Studio / VTuber 3D Avatar (.VRM 0.x · 55 HumanBones · 60 BlendShapes &amp; ARKit Face Capture)">
             ⬇️ .VRM (PRISM)
           </a>
-          <a class="download-btn" id="dl-top-glb" href="./character_rigged_tpose.glb?v=qa32" download="character_rigged_tpose.glb" title="Download Rigged glTF 2.0 (.GLB) in Exact T-Pose + 31 Gesture Clips">
+          <a class="download-btn" id="dl-top-glb" href="./character_rigged_tpose.glb?v=slim2" download="character_rigged_tpose.glb" title="Download Rigged glTF 2.0 (.GLB) in Exact T-Pose + 31 Gesture Clips">
             ⬇️ .GLB
           </a>
         </div>
@@ -151,6 +329,13 @@
             </select>
           </div>
           <input type="range" id="clip-scrubber" min="0" max="1" step="0.005" value="0" />
+          <button
+            class="export-clip-alpha-btn"
+            id="btn-export-clip-alpha"
+            title="Record &amp; Download 1 Full Loop of the Selected Animation Clip with Transparent Alpha=0 Background (.webm)"
+          >
+            🎬 Export Clip (.WebM · α=0)
+          </button>
         </div>
       </aside>
 
@@ -180,12 +365,13 @@
         </div>
       </div>
 
-      <!-- Right Panel: Face Rig, Live Webcam, Go Live Broadcast & Body Rig -->
+      <!-- Right Panel: Face Rig, Live Webcam, Web Browse, Go Live Broadcast & Body Rig -->
       <aside class="panel panel-right studio-ui">
-        <div class="tabs tabs-4">
+        <div class="tabs tabs-5">
           <button class="tab active" data-tab="face">😀 Face</button>
           <button class="tab tab-live" data-tab="live" id="tab-btn-live">🎥 Cam</button>
-          <button class="tab tab-broadcast" data-tab="broadcast" id="tab-btn-broadcast">📡 Go Live</button>
+          <button class="tab tab-browse" data-tab="browse" id="tab-btn-browse">🌐 Web</button>
+          <button class="tab tab-broadcast" data-tab="broadcast" id="tab-btn-broadcast">📡 Live</button>
           <button class="tab" data-tab="body">🦴 Body</button>
         </div>
 
@@ -337,21 +523,21 @@
           <div class="rec-session-card">
             <div class="rec-session-top">
               <button class="rec-master-btn" id="btn-record-avatar-panel">
-                ⏺ Record Avatar Session
+                ⏺ Record Avatar (α=0)
               </button>
               <label class="inline-chk" title="Include Microphone Voice in Avatar Video Recording">
-                <input type="checkbox" id="chk-rec-mic" checked /> 🎤 Mic
+                <input type="checkbox" id="chk-rec-mic" /> 🎤 Mic
               </label>
             </div>
             <div class="rec-status-sub" id="rec-status-sub">
-              Captures clean 30 FPS 3D avatar video + optional voice (no UI clutter)
+              Exports 30 FPS WebM video with transparent <b>alpha = 0</b> background (floor &amp; UI stripped automatically)
             </div>
             <div class="recorded-preview-wrap hidden" id="recorded-session-card">
-              <video id="recorded-preview-video" controls playsinline></video>
+              <video id="recorded-preview-video" controls loop muted playsinline></video>
               <div class="rec-dl-row">
-                <span id="recorded-meta-label">Session Saved</span>
-                <a id="btn-dl-last-rec" class="mini-btn rec-dl-link" href="#" download="avatar_session.webm">
-                  ⬇️ Save Video Again
+                <span id="recorded-meta-label">Clip Ready (α=0)</span>
+                <a id="btn-dl-last-rec" class="mini-btn rec-dl-link" href="#" download="avatar_clip_alpha.webm">
+                  ⬇️ Download (.webm α=0)
                 </a>
               </div>
             </div>
@@ -546,6 +732,128 @@
           </div>
         </div>
 
+        <!-- TAB 2.5: LIVE BROWSING, TRANSPARENT AVATAR OVERLAY & SOUND/ACTION DECK -->
+        <div class="tab-content" id="tab-browse">
+          <div class="browse-hero-card">
+            <div class="live-status-row">
+              <span class="status-pill" id="web-stage-pill">READY</span>
+              <span class="status-text" id="web-stage-status">Co-Browse Any Website + α=0 Avatar Overlay</span>
+            </div>
+
+            <button type="button" class="web-stage-master-btn" id="btn-toggle-web-stage">
+              🌐 OPEN LIVE WEBSITE + AVATAR OVERLAY
+            </button>
+
+            <div class="panel-web-form" id="panel-web-form">
+              <input
+                type="text"
+                id="panel-web-url"
+                class="plat-input"
+                value=""
+                placeholder="URL, .crypto / .x / .nft / .unstoppable or search…"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" class="mini-btn accent-mini" id="btn-panel-web-go">Go / Search</button>
+            </div>
+
+            <div class="quick-triggers" style="grid-template-columns: repeat(3, 1fr);">
+              <button type="button" class="trig-btn" data-panel-site="sandy.nft" data-mode="proxy">💎 sandy.nft</button>
+              <button type="button" class="trig-btn" data-panel-site="hashoshi.crypto" data-mode="proxy">🎓 hashoshi</button>
+              <button type="button" class="trig-btn" data-panel-site="brad.crypto" data-mode="proxy">🔗 brad.crypto</button>
+              <button type="button" class="trig-btn" data-panel-site="https://en.wikipedia.org/wiki/Virtual_YouTuber" data-mode="proxy">📚 Wiki</button>
+              <button type="button" class="trig-btn" id="btn-panel-search-home">🔍 Search Hub</button>
+              <button type="button" class="trig-btn" id="btn-panel-theater">🖥️ Full Screen</button>
+            </div>
+          </div>
+
+          <div class="section-label">
+            <span>FREE AVATAR POSITION &amp; SIZE (BEFORE RECORDING)</span>
+          </div>
+
+          <div class="avatar-pos-card">
+            <div class="slider-row">
+              <label for="avatar-size-slider">Avatar Overlay Size</label>
+              <input type="range" id="avatar-size-slider" min="160" max="760" step="8" value="350" />
+              <span class="val" id="avatar-size-val">350px</span>
+            </div>
+
+            <div class="snap-corners-row">
+              <button type="button" class="mini-btn" data-av-snap="bl" title="Snap Bottom-Left">↙ BL</button>
+              <button type="button" class="mini-btn" data-av-snap="bc" title="Snap Bottom-Center">⬇ Center</button>
+              <button type="button" class="mini-btn" data-av-snap="br" title="Snap Bottom-Right">↘ BR</button>
+              <button type="button" class="mini-btn" data-av-snap="tl" title="Snap Top-Left">↖ TL</button>
+              <button type="button" class="mini-btn" data-av-snap="tr" title="Snap Top-Right">↗ TR</button>
+            </div>
+
+            <div class="bone-controls-top">
+              <label class="inline-chk" title="Flip Avatar Horizontally to face the webpage content">
+                <input type="checkbox" id="chk-av-flip" /> 🪞 Flip Avatar
+              </label>
+              <label class="inline-chk" title="Lock Avatar frame &amp; let clicks pass straight through to the website">
+                <input type="checkbox" id="chk-av-lock" /> 🔒 Lock &amp; Click-Through
+              </label>
+            </div>
+
+            <div class="snap-corners-row">
+              <button type="button" class="mini-btn" data-av-frame="portrait">🖼️ Host Bust</button>
+              <button type="button" class="mini-btn" data-av-frame="tpose">🧍 Full Body</button>
+              <button type="button" class="mini-btn" data-av-frame="face">😀 Close-Up</button>
+            </div>
+            <div class="rec-status-sub">
+              💡 Tip: Drag the Avatar anywhere over the website or drag its corners/scroll wheel to resize freely before recording!
+            </div>
+          </div>
+
+          <div class="section-label">
+            <span>MOVABLE SOUNDBOARD &amp; ACTION PRESETS</span>
+          </div>
+
+          <div class="deck-panel-card">
+            <button type="button" class="vcam-master-btn" id="btn-panel-open-deck">
+              🎛️ SHOW MOVABLE SOUND &amp; ACTION MODAL
+            </button>
+            <div class="cam-row">
+              <select id="panel-preset-select" class="bone-select compact-sel" title="Select Soundboard &amp; Action Preset"></select>
+              <button type="button" class="mini-btn" id="btn-panel-save-preset" title="Save Current Layout as Named Preset">+ Save</button>
+              <button type="button" class="mini-btn" id="btn-panel-edit-deck" title="Customize Sound &amp; Action Pads">✏️ Edit</button>
+            </div>
+            <div class="meet-btn-row">
+              <button type="button" class="mini-btn meet-action" id="btn-export-presets">💾 Export Presets (.json)</button>
+              <button type="button" class="mini-btn meet-action" id="btn-import-presets">📂 Import Presets</button>
+            </div>
+          </div>
+
+          <div class="section-label">
+            <span>RECORD BROWSER SESSION OR STREAM LIVE</span>
+          </div>
+
+          <div class="rec-session-card">
+            <button type="button" class="rec-master-btn" id="btn-panel-rec-browser">
+              🔴 Record Browser + Avatar + SoundFX
+            </button>
+            <div class="meet-btn-row">
+              <button type="button" class="mini-btn meet-action" id="btn-panel-rec-alpha" title="Export only the positioned Avatar with alpha=0 transparent background + Soundboard FX">
+                ⏺ Rec Avatar Only (α=0)
+              </button>
+              <button type="button" class="mini-btn meet-action" id="btn-panel-go-rtmp" title="Configure &amp; Start Multi-Platform Live Stream (YouTube / TikTok / X / IG / TG)">
+                📡 Live RTMP Setup
+              </button>
+            </div>
+            <div class="bone-controls-top">
+              <label class="inline-chk">
+                <input type="checkbox" id="chk-sfx-lipsync" checked /> 👄 Avatar Reacts to SoundFX
+              </label>
+              <label class="inline-chk">
+                <input type="checkbox" id="chk-browser-rec-mic" /> 🎤 Include Mic
+              </label>
+            </div>
+            <div class="rec-status-sub" id="browser-rec-status">
+              Records live browsing + free-positioned transparent Avatar + Soundboard audio (.webm)
+            </div>
+          </div>
+        </div>
+
         <!-- TAB 3: GO LIVE MULTI-PLATFORM RTMP LIVESTREAM HUB -->
         <div class="tab-content" id="tab-broadcast">
           <div class="broadcast-hero">
@@ -593,7 +901,7 @@
             <div class="prism-vrm-desc">
               Exported in native <strong>UniVRM 0.x (VRM 0.0)</strong> format with <strong>55 HumanBones</strong>, <strong>Joy / Angry / Sorrow / Fun</strong> emotions &amp; <strong>ARKit 52 Face Capture</strong> for direct import into <strong>PRISM Live Studio</strong>!
             </div>
-            <a class="vcam-dl-btn prism-dl-btn" href="./character_rigged.vrm?v=prism1" download="character_rigged.vrm">
+            <a class="vcam-dl-btn prism-dl-btn" href="./character_rigged.vrm?v=slim2" download="character_rigged.vrm">
               ⬇️ Download .VRM for PRISM Live (3D VStreamer)
             </a>
             <div class="meet-steps">
@@ -659,11 +967,11 @@
               <strong>🧩 Download Virtual Camera Chrome Extension (.zip)</strong>
               <span>v1.3.0 · Google Meet · Zoom · Discord · Teams · Chromebook Ready</span>
             </a>
-            <a class="exp-card prism-exp" id="exp-card-vrm0" href="./character_rigged.vrm?v=prism1" download="character_rigged.vrm">
+            <a class="exp-card prism-exp" id="exp-card-vrm0" href="./character_rigged.vrm?v=slim2" download="character_rigged.vrm">
               <strong id="exp-title-vrm0">🎭 Download VRM 0.x — PRISM Live &amp; VTuber (.vrm)</strong>
               <span>PRISM Live 3D VStreamer · VRoidHub · VSeeFace · 60 BlendShapes</span>
             </a>
-            <a class="exp-card" id="exp-card-glb" href="./character_rigged_tpose.glb?v=qa32" download="character_rigged_tpose.glb">
+            <a class="exp-card" id="exp-card-glb" href="./character_rigged_tpose.glb?v=slim2" download="character_rigged_tpose.glb">
               <strong id="exp-title-glb">📦 Download glTF 2.0 (.glb)</strong>
               <span>Exact T-Pose Bind · 66 Bones · 31 Animation Clips</span>
             </a>
@@ -710,11 +1018,165 @@
         </div>
       </nav>
 
+      <!-- Movable Floating Soundboard & Avatar Action Board Modal (for Live Browsing & Recording!) -->
+      <div class="floating-stream-deck hidden" id="floating-stream-deck" role="dialog" aria-label="Soundboard and Action Board">
+        <div class="deck-header" id="deck-drag-header" title="Drag anywhere on screen!">
+          <span class="deck-grip">⠿ 🎛️ Action &amp; Sound Deck</span>
+          <div class="deck-win-btns">
+            <button type="button" class="deck-win-btn" id="btn-deck-customize" title="Customize Action &amp; Sound Presets">⚙️</button>
+            <button type="button" class="deck-win-btn" id="btn-deck-minimize" title="Collapse / Expand Deck">─</button>
+            <button type="button" class="deck-win-btn close" id="btn-deck-close" title="Hide Modal">✕</button>
+          </div>
+        </div>
+
+        <div class="deck-body" id="deck-body">
+          <!-- Preset Picker & View Filter Row -->
+          <div class="deck-preset-bar">
+            <select id="deck-preset-select" class="deck-preset-select" title="Switch Sound &amp; Action Preset"></select>
+            <button type="button" class="deck-mini-btn" id="btn-deck-save-preset" title="Save Current Pads as a Named Preset">+ Save</button>
+            <button type="button" class="deck-mini-btn danger hidden" id="btn-deck-del-preset" title="Delete Custom Preset">🗑️</button>
+          </div>
+
+          <div class="deck-filter-row">
+            <div class="deck-filter-pills">
+              <button type="button" class="deck-f-pill active" data-deck-view="all">All</button>
+              <button type="button" class="deck-f-pill" data-deck-view="actions">⚡ Actions</button>
+              <button type="button" class="deck-f-pill" data-deck-view="sounds">🔊 Sounds</button>
+            </div>
+            <label class="deck-vol-wrap" title="Soundboard Master Volume">
+              <span>🔊</span>
+              <input type="range" id="deck-vol-slider" min="0" max="1.25" step="0.05" value="0.85" />
+            </label>
+          </div>
+
+          <!-- Avatar Action Pads Grid -->
+          <div class="deck-section" id="deck-actions-section">
+            <div class="deck-sec-head">
+              <span>⚡ AVATAR ACTIONS <small>(Alt+1..8)</small></span>
+              <button type="button" class="deck-add-btn hidden" id="btn-deck-add-action">+ Action</button>
+            </div>
+            <div class="deck-pads-grid" id="deck-actions-grid"></div>
+          </div>
+
+          <!-- Soundboard FX Pads Grid -->
+          <div class="deck-section" id="deck-sounds-section">
+            <div class="deck-sec-head">
+              <span>🔊 SOUNDBOARD FX <small>(Shift+1..8)</small></span>
+              <button type="button" class="deck-add-btn hidden" id="btn-deck-add-sound">+ Sound</button>
+            </div>
+            <div class="deck-pads-grid sound-grid" id="deck-sounds-grid"></div>
+          </div>
+
+          <!-- Inline Pad Customizer Drawer (toggled via ⚙️) -->
+          <div class="deck-editor hidden" id="deck-editor">
+            <div class="deck-editor-head">
+              <strong id="deck-editor-title">✏️ Click Any Pad Above to Customize</strong>
+              <button type="button" class="deck-mini-btn" id="btn-deck-reset-preset" title="Reset Built-In Presets">↺ Reset</button>
+            </div>
+            <div class="deck-editor-fields hidden" id="deck-editor-fields">
+              <div class="deck-ed-row">
+                <input type="text" id="ed-pad-icon" class="deck-ed-input icon-inp" maxlength="4" placeholder="🔥" title="Emoji / Icon" />
+                <input type="text" id="ed-pad-label" class="deck-ed-input" maxlength="18" placeholder="Pad Label" title="Button Label" />
+                <button type="button" class="deck-mini-btn danger" id="btn-ed-delete-pad" title="Remove This Pad">🗑️</button>
+              </div>
+
+              <!-- Action-specific fields -->
+              <div id="ed-action-group" class="deck-ed-group">
+                <label class="deck-ed-lbl">3D Animation Clip</label>
+                <select id="ed-action-clip" class="deck-ed-select"></select>
+                <div class="deck-ed-row">
+                  <div style="flex:1">
+                    <label class="deck-ed-lbl">Face Burst</label>
+                    <select id="ed-action-face" class="deck-ed-select"></select>
+                  </div>
+                  <div style="flex:1">
+                    <label class="deck-ed-lbl">Combo Sound</label>
+                    <select id="ed-action-sound" class="deck-ed-select"></select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sound-specific fields -->
+              <div id="ed-sound-group" class="deck-ed-group hidden">
+                <div class="deck-ed-row">
+                  <select id="ed-sound-id" class="deck-ed-select" style="flex:1"></select>
+                  <button type="button" class="deck-mini-btn" id="btn-ed-upload-audio" title="Upload Custom .mp3 / .wav / .ogg Sound">📂 Upload</button>
+                </div>
+                <div class="deck-ed-row">
+                  <label class="deck-ed-lbl" style="min-width:44px">Pitch</label>
+                  <input type="range" id="ed-sound-pitch" min="0.5" max="1.8" step="0.05" value="1.0" style="flex:1" />
+                  <span id="ed-sound-pitch-val" class="deck-ed-val">1.0×</span>
+                </div>
+                <div class="deck-ed-row">
+                  <label class="deck-ed-lbl" style="min-width:44px">Gain</label>
+                  <input type="range" id="ed-sound-gain" min="0.1" max="1.4" step="0.05" value="0.9" style="flex:1" />
+                  <span id="ed-sound-gain-val" class="deck-ed-val">90%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Session Recording Footer right inside the Movable Modal -->
+          <div class="deck-footer">
+            <button type="button" class="deck-rec-btn" id="btn-deck-rec-browser" title="Record Browser Session + Positioned Avatar + Soundboard FX">
+              🔴 Rec Browser
+            </button>
+            <button type="button" class="deck-rec-btn alpha" id="btn-deck-rec-alpha" title="Record Positioned Avatar Only with Alpha=0 Background + SoundFX">
+              ⏺ Rec α=0
+            </button>
+            <button type="button" class="deck-rec-btn lock" id="btn-deck-lock-av" title="Lock/Unlock Avatar Position over Website">
+              🔒 Lock Pos
+            </button>
+          </div>
+        </div>
+
+        <input type="file" id="deck-custom-audio-file" accept="audio/*" hidden />
+        <input type="file" id="deck-import-json-file" accept=".json,application/json" hidden />
+      </div>
+
+      <!-- Floating Transparent Clip Export / Recording Preview Toast -->
+      <div class="floating-rec-toast hidden studio-ui" id="floating-rec-toast">
+        <div class="floating-rec-header">
+          <span class="floating-rec-title" id="floating-rec-title">✅ Clip Exported · Alpha = 0</span>
+          <button class="floating-rec-close" id="btn-close-rec-toast" title="Close Preview">✕</button>
+        </div>
+        <div class="floating-rec-video-wrap">
+          <video id="floating-rec-video" controls autoplay loop muted playsinline></video>
+        </div>
+        <div class="floating-rec-footer">
+          <span class="floating-rec-meta" id="floating-rec-meta">WebM VP9 · α=0 Transparent</span>
+          <a
+            id="btn-dl-toast-rec"
+            class="floating-rec-dl-btn"
+            href="#"
+            download="avatar_clip_alpha.webm"
+          >
+            ⬇️ Download (.WebM α=0)
+          </a>
+        </div>
+      </div>
+
       <!-- Subtle Viewport Hint -->
       <div class="viewport-hint studio-ui">
         1–6: Switch Character · Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · H: Clean Feed
       </div>
     </div>
 
+    <script>
+      setTimeout(function () {
+        if (!window.__STUDIO_BOOTED__) {
+          try {
+            if (!sessionStorage.getItem("studio_cold_dep_reload")) {
+              sessionStorage.setItem("studio_cold_dep_reload", "1");
+              window.location.reload();
+            }
+          } catch (_) {}
+        } else {
+          try {
+            sessionStorage.removeItem("studio_cold_dep_reload");
+          } catch (_) {}
+        }
+      }, 3000);
+    </script>
   </body>
 </html>
